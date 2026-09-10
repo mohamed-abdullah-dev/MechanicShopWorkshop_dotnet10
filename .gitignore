@@ -482,3 +482,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# new code 10/9/2026
+containers/seq/Documents/
+containers/seq/Stream/
