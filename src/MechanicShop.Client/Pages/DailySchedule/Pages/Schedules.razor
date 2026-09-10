@@ -260,24 +260,9 @@
 
     private IEnumerable<TimeOnly> GenerateTimeSlots()
     {
-        var start = operateHours.OpeningTime;
-        var end = operateHours.ClosingTime;
-
-        var maxIterations = 24 * 60 / 15;
-
-        var current = start;
-        var iteration = 0;
-
-        while (iteration++ < maxIterations)
+        for (var i = 0; i < 96; i++)
         {
-            yield return current;
-            current = current.Add(TimeSpan.FromMinutes(15));
-
-            if (current >= end)
-                break;
-
-            if (current == start)
-                break;
+            yield return TimeOnly.MinValue.AddMinutes(i * 15);
         }
     }
 
