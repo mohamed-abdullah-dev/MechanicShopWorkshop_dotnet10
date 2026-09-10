@@ -445,27 +445,19 @@
 
     private double GetNowLinePosition()
     {
-        if (operateHours is null) return -1;
-        if (_selectedDate.Date != DateTime.Today) return -1;
+        if (_selectedDate.Date != DateTime.Today)
+            return -1;
 
-        var now = TimeOnly.FromDateTime(DateTime.Now);
-        var open = operateHours.OpeningTime;
-        var close = operateHours.ClosingTime;
+        var now = DateTime.Now;
+        var startOfDay = _selectedDate.Date;
+        var endOfDay = startOfDay.AddDays(1);
 
-        if (open >= close) return -1;
-        if (now < open || now > close) return -1;
+        if (now < startOfDay || now >= endOfDay)
+            return -1;
 
-        const double pixelsPer15Min = 62.0;
+        var elapsedMinutes = (now - startOfDay).TotalMinutes;
 
-        var totalMinutes = (close - open).TotalMinutes;
-        var totalPixels = (totalMinutes / 15.0) * pixelsPer15Min;
-
-        var minutesFromStart = (now - open).TotalMinutes;
-        var offsetPixels = (minutesFromStart / 15.0) * pixelsPer15Min;
-
-        var percentage = (offsetPixels / totalPixels) * 100.0;
-
-        return Math.Round(percentage, 2);
+        return elapsedMinutes / (24 * 60) * 100.0;
     }
 
     private async Task ScrollToBottom()
