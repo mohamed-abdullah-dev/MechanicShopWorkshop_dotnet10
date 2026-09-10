@@ -325,7 +325,7 @@ public class ServiceApi(IHttpClientFactory httpClientFactory, TimeZoneService ti
 
                 try
                 {
-                    var timeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Montreal");
+                    var timeZone = TimeZoneInfo.FindSystemTimeZoneById(tz);
 
                     foreach (var slot in schedule.Spots.SelectMany(s => s.Slots))
                     {
