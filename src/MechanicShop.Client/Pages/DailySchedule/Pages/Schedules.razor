@@ -41,34 +41,51 @@
 </div>
 
 <div class="container position-relative overflow-x-hidden" style="min-height: 100vh;">
-    @if (GetNowLinePosition() >= 0)
-    {
-        <div id="nowLineTarget" style="position: absolute; top: @($"{GetNowLinePosition()}%"); left: 0; right: 0; z-index: 10;">
-            <div id="now-line" style="border-top: 2px dashed red; width: 100%;position: relative; opacity: 0.8;">
-                <span style="
-                position: absolute;
-                top: -1.2rem;
-                right: 0.5rem;
-                font-size: 0.75rem;
-                color: red;
-                font-weight: bold;">
-                    @DateTime.Now.ToString("HH:mm")
-                </span>
+
+
+
+<div class="overflow-hidden">
+    <div class="row mb-2">
+        <div class="col-1"></div>
+        @foreach (var spot in _schedule.Spots)
+        {
+            <div class="col text-center">
+                <SpotComponent Spot="spot.Spot" />
             </div>
-        </div>
-    }
+        }
+    </div>
 
+    <div class="position-relative">
 
-    <div class="overflow-hidden">
-        <div class="row mb-2">
-            <div class="col-1"></div>
-            @foreach (var spot in _schedule.Spots)
-            {
-                <div class="col text-center">
-                    <SpotComponent Spot="spot.Spot" />
+        @if (GetNowLinePosition() >= 0)
+        {
+            <div id="nowLineTarget"
+                 style="position:absolute;
+                        top:@($"{GetNowLinePosition()}%");
+                        left:0;
+                        right:0;
+                        z-index:10;
+                        pointer-events:none;">
+
+                <div id="now-line"
+                     style="border-top:2px dashed red;
+                            width:100%;
+                            position:relative;
+                            opacity:0.8;">
+
+                    <span style="
+                        position:absolute;
+                        top:-1.2rem;
+                        right:0.5rem;
+                        font-size:0.75rem;
+                        color:red;
+                        font-weight:bold;">
+                        @DateTime.Now.ToString("HH:mm")
+                    </span>
+
                 </div>
-            }
-        </div>
+            </div>
+        }
 
         <div class="row">
             @if (operateHours is not null)
@@ -79,25 +96,27 @@
                         <TimeSlotMarker Time="time" />
                     }
                 </div>
+
                 @foreach (var spot in _schedule.Spots)
                 {
                     <div class="col ps-0">
                         @foreach (var slot in spot.Slots)
                         {
-
                             <AvailabilitySlotComponent Slot="slot"
-                            OnDeleteWorkOrder="DeleteWorkOrder"
-                            OnNewWorkOrderDialog="() => ShowNewWorkOrderDialog(slot)"
-                            OnEditWorkOrderLaborDialog="() => ShowEditLaborDialog(slot)"
-                            OnEditWorkOrderRepairTasksDialog="() => ShowEditRepairTasksDialog(slot)"
-                            OnEditWorkOrderStateDialog="() => ShowEditStateDialog(slot)"
-                            OnRelocateWorkOrderDialog="() => ShowRelocateWorkOrderDialog(slot)" />
+                                OnDeleteWorkOrder="DeleteWorkOrder"
+                                OnNewWorkOrderDialog="() => ShowNewWorkOrderDialog(slot)"
+                                OnEditWorkOrderLaborDialog="() => ShowEditLaborDialog(slot)"
+                                OnEditWorkOrderRepairTasksDialog="() => ShowEditRepairTasksDialog(slot)"
+                                OnEditWorkOrderStateDialog="() => ShowEditStateDialog(slot)"
+                                OnRelocateWorkOrderDialog="() => ShowRelocateWorkOrderDialog(slot)" />
                         }
                     </div>
                 }
             }
         </div>
+
     </div>
+</div>
 </div>
 
 <TemplatedDialog Show="_showDialog" OnClose="HideDialog" Title="_dialogTitle" Meta="_dialogMeta">
