@@ -85,11 +85,6 @@
                         @foreach (var slot in spot.Slots)
                         {
 
-                            var closingTime = _selectedDate.Add(operateHours.ClosingTime.ToTimeSpan());
-                            if (slot.EndAt > closingTime)
-                            {
-                                slot.EndAt = closingTime;
-                            }
                             <AvailabilitySlotComponent Slot="slot"
                             OnDeleteWorkOrder="DeleteWorkOrder"
                             OnNewWorkOrderDialog="() => ShowNewWorkOrderDialog(slot)"
