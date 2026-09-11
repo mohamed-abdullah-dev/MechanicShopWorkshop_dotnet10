@@ -1,6 +1,6 @@
 ﻿<div> 
     <div class="d-flex gap-2 align-items-center mb-2"> 
-        <select class="form-select" @bind="SelectedTaskId"  disabled="@ReadOnly">
+        <select class="form-select" @bind="SelectedTaskId" @bind:after="HandleSelectedTaskChanged" disabled="@ReadOnly">
             <option value="">-- Select Task --</option>
             @foreach (var task in AvailableTasks)
             {
@@ -10,7 +10,7 @@
         <button type="button"
             class="btn btn-primary btn-sm"
             @onclick="AddSelectedTask"
-            disabled="@(!SelectedTaskId.HasValue)">
+            disabled="@(ReadOnly || !SelectedTaskId.HasValue)">
     Add
 </button>
     </div>
@@ -90,15 +90,29 @@
     {
         if (SelectedTaskId is null) return;
 
-        var task = AvailableTasks?.FirstOrDefault(t => t.RepairTaskId == SelectedTaskId);
-        if (task is null || SelectedTasks.Any(t => t.RepairTaskId == task.RepairTaskId)) return;
+        var selectedTaskId = SelectedTaskId.Value;
+        var task = AvailableTasks?.FirstOrDefault(t => t.RepairTaskId == selectedTaskId);
+        SelectedTaskId = null;
+
+        if (task is null || SelectedTasks.Any(t => t.RepairTaskId == selectedTaskId))
+        {
+            StateHasChanged();
+            return;
+        }
 
         SelectedTasks.Add(task);
         await OnTaskAdded.InvokeAsync(task);
 
         // reset selection
-        SelectedTaskId = null;
         StateHasChanged();
+    }
+
+    private async Task HandleSelectedTaskChanged()
+    {
+        if (SelectedTaskId.HasValue)
+        {
+            await AddSelectedTask();
+        }
     }
 
     private async Task RemoveTask(Guid taskId)
