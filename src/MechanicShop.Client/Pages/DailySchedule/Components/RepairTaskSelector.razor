@@ -7,12 +7,7 @@
                 <option value="@task.RepairTaskId">@task.Name (@task.EstimatedDurationInMins mins)</option>
             }
         </select>
-        <button type="button"
-            class="btn btn-primary btn-sm"
-            @onclick="AddSelectedTask"
-            disabled="@(ReadOnly || !SelectedTaskId.HasValue)">
-    Add
-</button>
+
     </div>
 
 
