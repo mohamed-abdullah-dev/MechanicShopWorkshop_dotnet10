@@ -38,7 +38,7 @@ public class GetDailyScheduleQueryHandler(
             .Include(w => w.Labor)
             .ToListAsync(ct);
 
-        var now = TimeZoneInfo.ConvertTime(_datetime.GetUtcNow(), query.TimeZone);
+        var now = TimeZoneInfo.ConvertTime(_datetime.GetUtcNow(), query.TimeZone).DateTime;
 
         var result = new ScheduleDto
         {
