@@ -21,7 +21,7 @@ public sealed class WorkOrder : AuditableEntity
     public Invoice? Invoice { get; set; }
     public decimal? Discount { get; private set; }
     public decimal? Tax { get; private set; }
-    public decimal? TotalPartsCost => _repairTasks.SelectMany(rt => rt.Parts).Sum(p => p.Cost);
+    public decimal? TotalPartsCost => _repairTasks.SelectMany(rt => rt.RepairTaskParts).Sum(p => p.UnitCostSnapshot * p.QuantityRequired); // note: edit for inventory future
     public decimal? TotalLaborCost => _repairTasks.Sum(rt => rt.LaborCost);
     public decimal? Total => (TotalPartsCost ?? 0) + (TotalLaborCost ?? 0);
 
@@ -40,7 +40,8 @@ public sealed class WorkOrder : AuditableEntity
         LaborId = laborId;
         Spot = spot;
         State = state;
-        _repairTasks = repairTasks;
+        // _repairTasks = repairTasks;
+        _repairTasks = [.. repairTasks]; // شرح الفكره : https://chatgpt.com/s/t_6ab6c4eba85081918170a1e7bb1888ca  // ال syntax: https://chatgpt.com/s/t_6ab6c543316c81918e6f08dd3bf159d6
     }
 
     public static Result<WorkOrder> Create(Guid id, Guid vehicleId, DateTimeOffset startAt, DateTimeOffset endAt, Guid laborId, Spot spot, List<RepairTask> repairTasks)

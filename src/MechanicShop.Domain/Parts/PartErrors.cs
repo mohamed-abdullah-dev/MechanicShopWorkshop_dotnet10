@@ -24,19 +24,15 @@ public static class PartErrors // the class is static because we don't want to c
 
     public static readonly Error StockQuantityInvalid = Error.Validation(
         "Part.StockQuantity.Invalid",
-        "Part stock quantity must be greater than 0.");
+        "Part stock quantity must be greater than or equal to 0.");
 
     public static readonly Error ReorderThresholdInvalid = Error.Validation(
         "Part.ReorderThreshold.Invalid",
-        "Part reorder threshold must be greater than 0.");
+        "Part reorder threshold must be greater than or equal to 0.");
 
     public static readonly Error InsufficientStock = Error.Conflict(
         "Part.Stock.Insufficient",
         "Not enough stock available for this part.");
-
-    public static readonly Error QuantityInvalid = Error.Validation(
-        "RepairTaskPart.Quantity.Invalid",
-        "Quantity must be between 1 and 10.");
 
     public static readonly Error StockDeductionQuantityInvalid = Error.Validation(
         "Part.StockDeductionQuantity.Invalid",

@@ -10,10 +10,9 @@ public sealed class RepairTask : AuditableEntity
     public string Name { get; private set; }
     public decimal LaborCost { get; private set; }
     public RepairDurationInMinutes EstimatedDurationInMins { get; private set; }
-
-    private readonly List<Part> _parts = [];
-    public IEnumerable<Part> Parts => _parts.AsReadOnly();
-    public decimal TotalCost => LaborCost + Parts.Sum(p => p.Cost * p.Quantity);
+    private readonly List<RepairTaskPart> _repairTaskParts = [];
+    public IEnumerable<RepairTaskPart> RepairTaskParts => _repairTaskParts.AsReadOnly();
+    public decimal TotalCost => LaborCost + RepairTaskParts.Sum(p => p.UnitCostSnapshot * p.QuantityRequired);
 
 #pragma warning disable CS8618
 
@@ -22,17 +21,45 @@ public sealed class RepairTask : AuditableEntity
 
 #pragma warning restore CS8618
 
-    private RepairTask(Guid id, string name, decimal laborCost, RepairDurationInMinutes estimatedDurationInMins, List<Part> parts)
+    private RepairTask(
+        Guid id,
+        string name,
+        decimal laborCost,
+        RepairDurationInMinutes estimatedDurationInMins,
+        List<RepairTaskPart> repairTaskParts)
         : base(id)
     {
         Name = name;
         LaborCost = laborCost;
         EstimatedDurationInMins = estimatedDurationInMins;
-        _parts = parts;
+        // NOTE: _repairTaskParts = repairTaskParts;
+        // here _repairTaskParts and repairTaskParts are now pointing to the same list in memory, so any changes made in the external list(repairTaskParts) will also affect the internal
+        // so you should do this ↓
+        _repairTaskParts = [.. repairTaskParts]; // شرح الفكره : https://chatgpt.com/s/t_6ab6c4eba85081918170a1e7bb1888ca  // ال syntax: https://chatgpt.com/s/t_6ab6c543316c81918e6f08dd3bf159d6
+        // next 2 lines are alternative ways to copy the list
+        // _repairTaskParts = new List<RepairTaskPart>(repairTaskParts);
+        // _repairTaskParts = repairTaskParts.ToList();
     }
 
-    public static Result<RepairTask> Create(Guid id, string name, decimal laborCost, RepairDurationInMinutes estimatedDurationInMins, List<Part> parts)
+    public static Result<RepairTask> Create(
+        Guid id,
+        string name,
+        decimal laborCost,
+        RepairDurationInMinutes estimatedDurationInMins,
+        List<RepairTaskPart> repairTaskParts)
     {
+        // new validation was not exist in eng code
+        if (repairTaskParts is null || repairTaskParts.Count == 0)
+        {
+            return RepairTaskErrors.PartsRequired; // at least one part is required
+        }
+
+        // new validation was not exist in eng code
+        if (HasDuplicateParts(repairTaskParts))
+        {
+            return RepairTaskErrors.DuplicatePart;
+        }
+
         if (string.IsNullOrWhiteSpace(name))
         {
             return RepairTaskErrors.NameRequired;
@@ -48,23 +75,36 @@ public sealed class RepairTask : AuditableEntity
             return RepairTaskErrors.DurationInvalid;
         }
 
-        return new RepairTask(id, name.Trim(), laborCost, estimatedDurationInMins, parts);
+
+        return new RepairTask(id, name.Trim(), laborCost, estimatedDurationInMins, repairTaskParts);
     }
 
-    public Result<Updated> UpsertParts(List<Part> incomingParts)
+    public Result<Updated> UpsertParts(List<RepairTaskPart> incomingParts)
     {
-        _parts.RemoveAll(existing => incomingParts.All(p => p.Id != existing.Id));
+        // new validation was not exist in eng code
+        if (incomingParts is null || incomingParts.Count == 0)
+        {
+            return RepairTaskErrors.PartsRequired;
+        }
+
+        // Q: ايه فايده الجزء ده ؟ // answer: https://chatgpt.com/s/t_6ab6cf5ead388191a34630fdb1649172
+        if (HasDuplicateParts(incomingParts))
+        {
+            return RepairTaskErrors.DuplicatePart;
+        }
+
+        _repairTaskParts.RemoveAll(existing => incomingParts.All(p => p.PartId != existing.PartId));
 
         foreach (var incoming in incomingParts)
         {
-            var existing = _parts.FirstOrDefault(p => p.Id == incoming.Id);
+            var existing = _repairTaskParts.FirstOrDefault(p => p.PartId == incoming.PartId);
             if (existing is null)
             {
-                _parts.Add(incoming);
+                _repairTaskParts.Add(incoming);
             }
             else
             {
-                var updatePartResult = existing.Update(incoming.Name, incoming.Cost, incoming.Quantity);
+                var updatePartResult = existing.UpdateQuantity(incoming.QuantityRequired);
                 if (updatePartResult.IsError)
                 {
                     return updatePartResult.Errors;
@@ -97,5 +137,13 @@ public sealed class RepairTask : AuditableEntity
         EstimatedDurationInMins = estimatedDurationInMins;
 
         return Result.Updated;
+    }
+
+
+    private static bool HasDuplicateParts(IEnumerable<RepairTaskPart> parts) // الشرح في سطر 83
+    {
+        return parts
+            .GroupBy(p => p.PartId)
+            .Any(g => g.Count() > 1);
     }
 }

@@ -1,3 +1,5 @@
+using MechanicShop.Domain.Common;
+
 namespace MechanicShop.Domain.Parts.Events;
 
 public sealed class PartLowStockDomainEvent : DomainEvent

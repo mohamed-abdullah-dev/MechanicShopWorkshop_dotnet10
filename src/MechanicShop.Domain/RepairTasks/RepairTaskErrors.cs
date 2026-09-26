@@ -16,9 +16,6 @@ public static class RepairTaskErrors
     public static Error PartsRequired =>
         Error.Validation("RepairTask.Parts.Required", "At least one part is required.");
 
-    public static Error PartNameRequired =>
-        Error.Validation("RepairTask.Parts.Name.Required", "All parts must have a name.");
-
     public static Error AtLeastOneRepairTaskIsRequired =>
           Error.Validation(
               code: "RepairTask.Required",
@@ -27,7 +24,8 @@ public static class RepairTaskErrors
     public static Error InUse =>
     Error.Conflict("RepairTask.InUse", "Cannot delete a repair task that is used in work orders.");
 
-    public static Error DuplicateName =>
+    public static Error DuplicatePart => Error.Validation(
+        "RepairTaskPart.Duplicate",
+        "The same part cannot be added more than once to a repair task.");
 
-    Error.Conflict("RepairTaskPart.Duplicate", "A part with the same name already exists in this repair task.");
 }

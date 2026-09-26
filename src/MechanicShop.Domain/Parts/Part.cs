@@ -1,9 +1,12 @@
+// what is the Navigation property? :https://chatgpt.com/s/t_6ab70ae6df208191bf3923858fde5131
+
 using MechanicShop.Domain.Common;
 using MechanicShop.Domain.Common.Results;
+using MechanicShop.Domain.Parts.Events;
 
 namespace MechanicShop.Domain.Parts;
 
-public class Part : AuditableEntity
+public sealed class Part : AuditableEntity
 {
     public string Name { get; private set; } = null!;
     public decimal Cost { get; private set; }
@@ -39,12 +42,12 @@ public class Part : AuditableEntity
             return PartErrors.CostInvalid;
         }
 
-        if (stockQuantity <= 0 )
+        if (stockQuantity < 0 ) // final decision: قطعة جديدة في الكتالوج لسه ماوصلتش الشحنة بتاعتها؟ يعني StockQuantity = 0 وقت الإنشاء. بالشرط الحالي، مش هتقدر تسجّلها في الكتالوج أصلًا إلا لما توصل أول شحنة — رغم إن "0 في المخزن دلوقتي" حالة طبيعية جدًا.
         {
             return PartErrors.StockQuantityInvalid;
         }
 
-        if (reorderThreshold <= 0)
+        if (reorderThreshold < 0) // final decision: معناها "نبهني بس لما تخلص خالص". ده اختيار منطقي لقطعة مش بتتطلب كتير
         {
             return PartErrors.ReorderThresholdInvalid;
         }
@@ -64,7 +67,7 @@ public class Part : AuditableEntity
             return PartErrors.CostInvalid;
         }
 
-        if (reorderThreshold <= 0)
+        if (reorderThreshold < 0) // final decision: معناها "نبهني بس لما تخلص خالص". ده اختيار منطقي لقطعة مش بتتطلب كتير
         {
             return PartErrors.ReorderThresholdInvalid;
         }
