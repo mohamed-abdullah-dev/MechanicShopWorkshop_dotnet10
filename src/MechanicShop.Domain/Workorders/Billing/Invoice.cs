@@ -39,7 +39,8 @@ public sealed class Invoice : AuditableEntity
         DiscountAmount = discountAmount;
         Status = InvoiceStatus.Unpaid;
         TaxAmount = taxAmount;
-        _lineItems = lineItems;
+        // _lineItems = lineItems;
+        _lineItems = [.. lineItems]; // شرح الفكره : https://chatgpt.com/s/t_6ab6c4eba85081918170a1e7bb1888ca  // ال syntax: https://chatgpt.com/s/t_6ab6c543316c81918e6f08dd3bf159d6
     }
 
     public static Result<Invoice> Create(
