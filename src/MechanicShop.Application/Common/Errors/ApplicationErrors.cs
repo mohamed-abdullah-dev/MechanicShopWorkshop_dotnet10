@@ -4,6 +4,11 @@ namespace MechanicShop.Application.Common.Errors;
 
 public static class ApplicationErrors
 {
+    public static Error PartNotFound =>
+    Error.NotFound(
+        "Part.NotFound",
+        "Part does not exist.");
+
     public static Error WorkOrderOutsideOperatingHour(DateTimeOffset startAtUtc, DateTimeOffset endAtUtc) =>
     Error.Conflict(
            "ApplicationErrors.WorkOrder.Outside.OperatingHours",

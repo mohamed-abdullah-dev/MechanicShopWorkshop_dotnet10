@@ -28,4 +28,8 @@ public static class RepairTaskErrors
         "RepairTaskPart.Duplicate",
         "The same part cannot be added more than once to a repair task.");
 
+    public static Error DuplicateName => Error.Conflict(
+        "RepairTaskPart.Duplicate",
+        "A part with the same name already exists in this repair task.");
+
 }

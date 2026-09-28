@@ -20,6 +20,7 @@ public sealed class CreateRepairTaskCommandValidator : AbstractValidator<CreateR
         RuleFor(x => x.Parts)
             .NotNull().WithMessage("Parts list cannot be null.")
             .Must(p => p.Count > 0).WithMessage("At least one part is required.");
+            // you can use .NotEmpty() instead of .Must(p => p.Count > 0) 🙋
 
         RuleForEach(x => x.Parts).SetValidator(new CreateRepairTaskPartCommandValidator());
     }

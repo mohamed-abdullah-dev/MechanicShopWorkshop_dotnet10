@@ -6,14 +6,14 @@ public sealed class CreateRepairTaskPartCommandValidator : AbstractValidator<Cre
 {
     public CreateRepairTaskPartCommandValidator()
     {
-        RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Part name is required.")
-            .MaximumLength(100);
+        // remove cost validation
 
-        RuleFor(x => x.Cost)
-            .GreaterThan(0).WithMessage("Part cost must be greater than 0.");
+        RuleFor(x => x.PartId)
+            .NotEmpty()
+            .WithMessage("Part is required.");
 
-        RuleFor(x => x.Quantity)
-            .GreaterThan(0).WithMessage("Quantity must be at least 1.");
+        RuleFor(x => x.QuantityRequired)
+            .InclusiveBetween(1, 10)
+            .WithMessage("Quantity must be between 1 and 10.");
     }
 }

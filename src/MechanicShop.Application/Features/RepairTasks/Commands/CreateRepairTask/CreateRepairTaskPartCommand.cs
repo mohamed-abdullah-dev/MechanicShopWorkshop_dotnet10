@@ -1,11 +1,7 @@
-﻿using MechanicShop.Domain.Common.Results;
-
-using MediatR;
-
-namespace MechanicShop.Application.Features.RepairTasks.Commands.CreateRepairTask;
+﻿namespace MechanicShop.Application.Features.RepairTasks.Commands.CreateRepairTask;
 
 public sealed record CreateRepairTaskPartCommand(
-    string Name,
-    decimal Cost,
-    int Quantity
-) : IRequest<Result<Success>>;
+    Guid PartId,
+    int QuantityRequired
+); // Q: ليه لم نحتاج :IRequest<Result<RepairTaskPartDto>> هنا؟
+// gpt answer: إجابته: لأنه مش MediatR command مستقل؛ ده مجرد child request بيتجمع داخل CreateRepairTaskCommand. وده تصميمنا المقصود.
