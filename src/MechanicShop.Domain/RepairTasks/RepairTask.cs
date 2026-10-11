@@ -139,7 +139,6 @@ public sealed class RepairTask : AuditableEntity
         return Result.Updated;
     }
 
-
     private static bool HasDuplicateParts(IEnumerable<RepairTaskPart> parts) // الشرح في سطر 83
     {
         return parts

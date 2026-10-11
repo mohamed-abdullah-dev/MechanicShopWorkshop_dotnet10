@@ -8,7 +8,14 @@ namespace MechanicShop.Domain.Parts;
 
 public sealed class Part : AuditableEntity
 {
-    public string Name { get; private set; } = null!;
+    // this id messages is for the MaxStockCapacity
+    // https://chatgpt.com/s/t_6ac40d99cc6c8191a8430ef5a8f6b44b
+    // https://chatgpt.com/s/t_6ac40e4be9b481918bf77272e6d9c777 ليه حطينا الـ Limit في كلاس הـ Part؟
+    // https://chatgpt.com/s/t_6ac40e6afae48191966a3c245d03d45c هل ال 1000 ك رقم مناسب ؟
+    // https://chatgpt.com/s/t_6ac41287bd188191842aaef54f09c12e why cost prop is saved in the DB ? 
+    public const int MaxStockCapacity = 1000;
+    public string Name { get; private set; } = null!;  // explain = null! , and the difference between = null! and = string.Empty; : https://chatgpt.com/s/t_6abf680b80bc8191bb8e86bb2e2c0dd6
+                                                                                                                                    // https://chatgpt.com/s/t_6abfad72a9c48191b2652321a3127929
     public decimal Cost { get; private set; }
     public int StockQuantity { get; private set; }
     public int ReorderThreshold { get; private set; }
@@ -37,9 +44,19 @@ public sealed class Part : AuditableEntity
             return PartErrors.NameRequired;
         }
 
+        if (name.Trim().Length < 2 || name.Trim().Length > 100)
+        {
+            return PartErrors.NameLengthInvalid;
+        }
+
         if (cost <= 0 || cost > 10000)
         {
             return PartErrors.CostInvalid;
+        }
+
+        if (stockQuantity > MaxStockCapacity)
+        {
+            return PartErrors.MaxStockExceeded;
         }
 
         if (stockQuantity < 0 ) // final decision: قطعة جديدة في الكتالوج لسه ماوصلتش الشحنة بتاعتها؟ يعني StockQuantity = 0 وقت الإنشاء. بالشرط الحالي، مش هتقدر تسجّلها في الكتالوج أصلًا إلا لما توصل أول شحنة — رغم إن "0 في المخزن دلوقتي" حالة طبيعية جدًا.
@@ -52,6 +69,11 @@ public sealed class Part : AuditableEntity
             return PartErrors.ReorderThresholdInvalid;
         }
 
+        if (reorderThreshold > MaxStockCapacity)
+        {
+            return PartErrors.ReorderThresholdExceedsCapacity;
+        }
+
         return new Part(id, name.Trim(), cost, stockQuantity, reorderThreshold);
     }
 
@@ -62,6 +84,11 @@ public sealed class Part : AuditableEntity
             return PartErrors.NameRequired;
         }
 
+        if (name.Trim().Length < 2 || name.Trim().Length > 100)
+        {
+            return PartErrors.NameLengthInvalid;
+        }
+
         if (cost <= 0 || cost > 10000)
         {
             return PartErrors.CostInvalid;
@@ -70,6 +97,11 @@ public sealed class Part : AuditableEntity
         if (reorderThreshold < 0) // final decision: معناها "نبهني بس لما تخلص خالص". ده اختيار منطقي لقطعة مش بتتطلب كتير
         {
             return PartErrors.ReorderThresholdInvalid;
+        }
+
+        if (reorderThreshold > MaxStockCapacity)
+        {
+            return PartErrors.ReorderThresholdExceedsCapacity;
         }
 
         Name = name.Trim();
@@ -116,6 +148,11 @@ public sealed class Part : AuditableEntity
         if( quantity <= 0)
         {
             return PartErrors.RestockQuantityInvalid;
+        }
+
+        if(StockQuantity + quantity > MaxStockCapacity)
+        {
+            return PartErrors.MaxStockExceeded; // هتحتاج تعرف الـ Error ده في كلاس PartErrors
         }
 
         StockQuantity += quantity;

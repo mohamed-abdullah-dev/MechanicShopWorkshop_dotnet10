@@ -43,7 +43,7 @@ public sealed class RepairTaskPart // NOTE: we don't use :AuditableEntity Copilo
             return RepairTaskPartErrors.PartRequired;
         }
 
-        if (quantityRequired <= 0 || quantityRequired > 10)
+        if (quantityRequired <= 0 || quantityRequired > 100)
         {
             return RepairTaskPartErrors.QuantityInvalid;
         }
@@ -68,7 +68,7 @@ public sealed class RepairTaskPart // NOTE: we don't use :AuditableEntity Copilo
 
     public Result<Updated> UpdateQuantity(int quantityRequired)
     {
-        if (quantityRequired <= 0 || quantityRequired > 10)
+        if (quantityRequired <= 0 || quantityRequired > 100)
         {
             return RepairTaskPartErrors.QuantityInvalid;
         }

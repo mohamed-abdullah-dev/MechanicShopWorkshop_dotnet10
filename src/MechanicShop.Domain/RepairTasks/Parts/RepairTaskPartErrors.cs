@@ -14,5 +14,5 @@ public static class RepairTaskPartErrors
 
     public static readonly Error QuantityInvalid = Error.Validation(
         "RepairTaskPart.Quantity.Invalid",
-        "Quantity must be between 1 and 10.");
+        "Quantity must be between 1 and 100.");
 }
