@@ -32,13 +32,7 @@ public sealed class RepairTask : AuditableEntity
         Name = name;
         LaborCost = laborCost;
         EstimatedDurationInMins = estimatedDurationInMins;
-        // NOTE: _repairTaskParts = repairTaskParts;
-        // here _repairTaskParts and repairTaskParts are now pointing to the same list in memory, so any changes made in the external list(repairTaskParts) will also affect the internal
-        // so you should do this ↓
-        _repairTaskParts = [.. repairTaskParts]; // شرح الفكره : https://chatgpt.com/s/t_6ab6c4eba85081918170a1e7bb1888ca  // ال syntax: https://chatgpt.com/s/t_6ab6c543316c81918e6f08dd3bf159d6
-        // next 2 lines are alternative ways to copy the list
-        // _repairTaskParts = new List<RepairTaskPart>(repairTaskParts);
-        // _repairTaskParts = repairTaskParts.ToList();
+        _repairTaskParts = [.. repairTaskParts];
     }
 
     public static Result<RepairTask> Create(
@@ -48,13 +42,11 @@ public sealed class RepairTask : AuditableEntity
         RepairDurationInMinutes estimatedDurationInMins,
         List<RepairTaskPart> repairTaskParts)
     {
-        // new validation was not exist in eng code
         if (repairTaskParts is null || repairTaskParts.Count == 0)
         {
-            return RepairTaskErrors.PartsRequired; // at least one part is required
+            return RepairTaskErrors.PartsRequired;
         }
 
-        // new validation was not exist in eng code
         if (HasDuplicateParts(repairTaskParts))
         {
             return RepairTaskErrors.DuplicatePart;
@@ -75,19 +67,16 @@ public sealed class RepairTask : AuditableEntity
             return RepairTaskErrors.DurationInvalid;
         }
 
-
         return new RepairTask(id, name.Trim(), laborCost, estimatedDurationInMins, repairTaskParts);
     }
 
     public Result<Updated> UpsertParts(List<RepairTaskPart> incomingParts)
     {
-        // new validation was not exist in eng code
         if (incomingParts is null || incomingParts.Count == 0)
         {
             return RepairTaskErrors.PartsRequired;
         }
 
-        // Q: ايه فايده الجزء ده ؟ // answer: https://chatgpt.com/s/t_6ab6cf5ead388191a34630fdb1649172
         if (HasDuplicateParts(incomingParts))
         {
             return RepairTaskErrors.DuplicatePart;
@@ -139,7 +128,7 @@ public sealed class RepairTask : AuditableEntity
         return Result.Updated;
     }
 
-    private static bool HasDuplicateParts(IEnumerable<RepairTaskPart> parts) // الشرح في سطر 83
+    private static bool HasDuplicateParts(IEnumerable<RepairTaskPart> parts)
     {
         return parts
             .GroupBy(p => p.PartId)
