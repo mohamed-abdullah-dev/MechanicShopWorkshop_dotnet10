@@ -17,7 +17,7 @@ namespace MechanicShop.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.6")
+                .HasAnnotation("ProductVersion", "10.0.2")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -186,7 +186,7 @@ namespace MechanicShop.Infrastructure.Data.Migrations
                     b.ToTable("RefreshTokens", (string)null);
                 });
 
-            modelBuilder.Entity("MechanicShop.Domain.RepairTasks.Parts.Part", b =>
+            modelBuilder.Entity("MechanicShop.Domain.Parts.Part", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
@@ -211,19 +211,41 @@ namespace MechanicShop.Infrastructure.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int>("ReorderThreshold")
                         .HasColumnType("int");
 
-                    b.Property<Guid?>("RepairTaskId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
 
-                    b.HasIndex("RepairTaskId");
+                    b.HasIndex("Name")
+                        .IsUnique();
 
-                    b.ToTable("Parts");
+                    b.ToTable("Parts", (string)null);
+                });
+
+            modelBuilder.Entity("MechanicShop.Domain.RepairTasks.Parts.RepairTaskPart", b =>
+                {
+                    b.Property<Guid>("RepairTaskId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PartId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("QuantityRequired")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitCostSnapshot")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("RepairTaskId", "PartId");
+
+                    b.HasIndex("PartId");
+
+                    b.ToTable("RepairTaskParts", (string)null);
                 });
 
             modelBuilder.Entity("MechanicShop.Domain.RepairTasks.RepairTask", b =>
@@ -595,12 +617,21 @@ namespace MechanicShop.Infrastructure.Data.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("MechanicShop.Domain.RepairTasks.Parts.Part", b =>
+            modelBuilder.Entity("MechanicShop.Domain.RepairTasks.Parts.RepairTaskPart", b =>
                 {
+                    b.HasOne("MechanicShop.Domain.Parts.Part", "Part")
+                        .WithMany()
+                        .HasForeignKey("PartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("MechanicShop.Domain.RepairTasks.RepairTask", null)
-                        .WithMany("Parts")
+                        .WithMany("RepairTaskParts")
                         .HasForeignKey("RepairTaskId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Part");
                 });
 
             modelBuilder.Entity("MechanicShop.Domain.Workorders.Billing.Invoice", b =>
@@ -736,7 +767,7 @@ namespace MechanicShop.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("MechanicShop.Domain.RepairTasks.RepairTask", b =>
                 {
-                    b.Navigation("Parts");
+                    b.Navigation("RepairTaskParts");
                 });
 
             modelBuilder.Entity("MechanicShop.Domain.Workorders.WorkOrder", b =>

@@ -78,4 +78,10 @@ public class IdentityService(
 
         return user?.UserName;
     }
+
+    public async Task<List<string>> GetUsersEmailsInRoleAsync(string role)
+    {
+        var users = await _userManager.GetUsersInRoleAsync(role);
+        return users.Select(u => u.Email!).Where(e => !string.IsNullOrEmpty(e)).ToList();
+    }
 }

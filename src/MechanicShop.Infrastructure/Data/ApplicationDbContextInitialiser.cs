@@ -1,5 +1,6 @@
 using MechanicShop.Domain.Customers;
 using MechanicShop.Domain.Customers.Vehicles;
+using MechanicShop.Domain.Parts;
 using MechanicShop.Domain.Employees;
 using MechanicShop.Domain.Identity;
 using MechanicShop.Domain.RepairTasks;
@@ -186,19 +187,62 @@ public class ApplicationDbContextInitialiser(
             ]);
         }
 
+        if (!_context.Parts.Any())
+        {
+            _context.Parts.AddRange([
+                Part.Create(Guid.Parse("ec65225c-9066-4a1c-974f-f183c39fdd16"), "Engine Oil", 25.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("62ad80e3-2cff-41af-ab40-16fab8db8b38"), "Oil Filter", 10.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("86375a12-715e-4aa4-aad9-c0f9ccf44a14"), "Brake Pads", 40.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("526d89c3-a971-4ea7-ba15-de6b50b13c21"), "Brake Fluid", 15.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("a46f974e-a198-4098-8a1f-6be6e68ec743"), "Tire Valve", 5.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("d4fd3255-29dc-4d45-9d87-f58ab98bc28b"), "Car Battery", 120.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("fa3b9a7e-1c2d-4e3f-9b8a-0c1d2e3f4a5b"), "Alignment Shim Kit (per wheel)", 5.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("526dca0a-d236-47d3-8e8f-c83d555b2de9"), "Refrigerant", 50.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("019f5eab-a8a5-44d4-92b3-1f998e3f10c2"), "Spark Plug", 10.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f"), "Smoke Leak Detector Fluid Cartridge", 20.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("06b764a0-73a2-4c37-b279-adae3856499c"), "Timing Belt", 75.00m, 100, 10).Value,
+                Part.Create(Guid.Parse("0a8b0c19-873a-4da0-811b-45ff85bca0ed"), "Transmission Fluid", 60.00m, 100, 10).Value
+            ]);
+            await _context.SaveChangesAsync();
+        }
+
         if (!_context.RepairTasks.Any())
         {
+            var p1 = _context.Parts.Find(Guid.Parse("ec65225c-9066-4a1c-974f-f183c39fdd16"))!;
+            var p2 = _context.Parts.Find(Guid.Parse("62ad80e3-2cff-41af-ab40-16fab8db8b38"))!;
+            var p3 = _context.Parts.Find(Guid.Parse("86375a12-715e-4aa4-aad9-c0f9ccf44a14"))!;
+            var p4 = _context.Parts.Find(Guid.Parse("526d89c3-a971-4ea7-ba15-de6b50b13c21"))!;
+            var p5 = _context.Parts.Find(Guid.Parse("a46f974e-a198-4098-8a1f-6be6e68ec743"))!;
+            var p6 = _context.Parts.Find(Guid.Parse("d4fd3255-29dc-4d45-9d87-f58ab98bc28b"))!;
+            var p7 = _context.Parts.Find(Guid.Parse("fa3b9a7e-1c2d-4e3f-9b8a-0c1d2e3f4a5b"))!;
+            var p8 = _context.Parts.Find(Guid.Parse("526dca0a-d236-47d3-8e8f-c83d555b2de9"))!;
+            var p9 = _context.Parts.Find(Guid.Parse("019f5eab-a8a5-44d4-92b3-1f998e3f10c2"))!;
+            var p10 = _context.Parts.Find(Guid.Parse("c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f"))!;
+            var p11 = _context.Parts.Find(Guid.Parse("06b764a0-73a2-4c37-b279-adae3856499c"))!;
+            var p12 = _context.Parts.Find(Guid.Parse("0a8b0c19-873a-4da0-811b-45ff85bca0ed"))!;
+
+            var rtId1 = Guid.Parse("616aebb1-d515-4b40-8d47-8d5c0b67a313");
+            var rtId2 = Guid.Parse("4fa0be55-06f6-4616-b086-e1f0c9354cd8");
+            var rtId3 = Guid.Parse("a376b5d1-6b2d-4dd8-883e-d3d1721c1316");
+            var rtId4 = Guid.Parse("a770cc6e-0c8b-4ac5-9ee6-6928682bd47e");
+            var rtId5 = Guid.Parse("e4c2b675-4a60-488f-a7b4-61966e7e80e3");
+            var rtId6 = Guid.Parse("1cb1608c-3bc7-4325-99c3-8244c0fb412f");
+            var rtId7 = Guid.Parse("a8e9b4e0-8581-40df-967d-51a0f4fabc0e");
+            var rtId8 = Guid.Parse("90f2f3ef-3357-439e-9689-628aa08200c1");
+            var rtId9 = Guid.Parse("d124651e-ca72-467e-ba28-81ea4a2080bc");
+            var rtId10 = Guid.Parse("cee9b309-8620-4028-8d38-2532771ab3ea");
+
             _context.RepairTasks.AddRange([
-                RepairTask.Create(id: Guid.Parse("616aebb1-d515-4b40-8d47-8d5c0b67a313"), name: "Engine Oil Change", laborCost: 50.00m, estimatedDurationInMins: RepairDurationInMinutes.Min60, parts: [Part.Create(Guid.Parse("ec65225c-9066-4a1c-974f-f183c39fdd16"), "Engine Oil", 25.00m, 1).Value, Part.Create(Guid.Parse("62ad80e3-2cff-41af-ab40-16fab8db8b38"), "Oil Filter", 10.00m, 1).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("4fa0be55-06f6-4616-b086-e1f0c9354cd8"), name: "Brake Replacement", laborCost: 150.00m, estimatedDurationInMins: RepairDurationInMinutes.Min90, parts: [Part.Create(Guid.Parse("86375a12-715e-4aa4-aad9-c0f9ccf44a14"), "Brake Pads", 40.00m, 2).Value, Part.Create(Guid.Parse("526d89c3-a971-4ea7-ba15-de6b50b13c21"), "Brake Fluid", 15.00m, 1).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("a376b5d1-6b2d-4dd8-883e-d3d1721c1316"), name: "Tire Rotation", laborCost: 30.00m, estimatedDurationInMins: RepairDurationInMinutes.Min45, parts: [Part.Create(Guid.Parse("a46f974e-a198-4098-8a1f-6be6e68ec743"), "Tire Valve", 5.00m, 4).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("a770cc6e-0c8b-4ac5-9ee6-6928682bd47e"), name: "Battery Replacement", laborCost: 70.00m, estimatedDurationInMins: RepairDurationInMinutes.Min30, parts: [Part.Create(Guid.Parse("d4fd3255-29dc-4d45-9d87-f58ab98bc28b"), "Car Battery", 120.00m, 1).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("e4c2b675-4a60-488f-a7b4-61966e7e80e3"), name: "Wheel Alignment", laborCost: 80.00m, estimatedDurationInMins: RepairDurationInMinutes.Min60, parts: [Part.Create(Guid.Parse("fa3b9a7e-1c2d-4e3f-9b8a-0c1d2e3f4a5b"), "Alignment Shim Kit (per wheel)", 5.00m, 4).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("1cb1608c-3bc7-4325-99c3-8244c0fb412f"), name: "Air Conditioning Recharge", laborCost: 100.00m, estimatedDurationInMins: RepairDurationInMinutes.Min30, parts: [Part.Create(Guid.Parse("526dca0a-d236-47d3-8e8f-c83d555b2de9"), "Refrigerant", 50.00m, 1).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("a8e9b4e0-8581-40df-967d-51a0f4fabc0e"), name: "Spark Plug Replacement", laborCost: 90.00m, estimatedDurationInMins: RepairDurationInMinutes.Min60, parts: [Part.Create(Guid.Parse("019f5eab-a8a5-44d4-92b3-1f998e3f10c2"), "Spark Plug", 10.00m, 4).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("90f2f3ef-3357-439e-9689-628aa08200c1"), name: "Engine Diagnostic", laborCost: 120.00m, estimatedDurationInMins: RepairDurationInMinutes.Min120, parts: [Part.Create(Guid.Parse("c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f"), "Smoke Leak Detector Fluid Cartridge", 20.00m, 1).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("d124651e-ca72-467e-ba28-81ea4a2080bc"), name: "Timing Belt Replacement", laborCost: 200.00m, estimatedDurationInMins: RepairDurationInMinutes.Min120, parts: [Part.Create(Guid.Parse("06b764a0-73a2-4c37-b279-adae3856499c"), "Timing Belt", 75.00m, 1).Value]).Value,
-                RepairTask.Create(id: Guid.Parse("cee9b309-8620-4028-8d38-2532771ab3ea"), name: "Transmission Fluid Change", laborCost: 100.00m, estimatedDurationInMins: RepairDurationInMinutes.Min45, parts: [Part.Create(Guid.Parse("0a8b0c19-873a-4da0-811b-45ff85bca0ed"), "Transmission Fluid", 60.00m, 1).Value]).Value
+                RepairTask.Create(id: rtId1, name: "Engine Oil Change", laborCost: 50.00m, estimatedDurationInMins: RepairDurationInMinutes.Min60, repairTaskParts: [RepairTaskPart.Create(rtId1, p1, 1).Value, RepairTaskPart.Create(rtId1, p2, 1).Value]).Value,
+                RepairTask.Create(id: rtId2, name: "Brake Replacement", laborCost: 150.00m, estimatedDurationInMins: RepairDurationInMinutes.Min90, repairTaskParts: [RepairTaskPart.Create(rtId2, p3, 2).Value, RepairTaskPart.Create(rtId2, p4, 1).Value]).Value,
+                RepairTask.Create(id: rtId3, name: "Tire Rotation", laborCost: 30.00m, estimatedDurationInMins: RepairDurationInMinutes.Min45, repairTaskParts: [RepairTaskPart.Create(rtId3, p5, 4).Value]).Value,
+                RepairTask.Create(id: rtId4, name: "Battery Replacement", laborCost: 70.00m, estimatedDurationInMins: RepairDurationInMinutes.Min30, repairTaskParts: [RepairTaskPart.Create(rtId4, p6, 1).Value]).Value,
+                RepairTask.Create(id: rtId5, name: "Wheel Alignment", laborCost: 80.00m, estimatedDurationInMins: RepairDurationInMinutes.Min60, repairTaskParts: [RepairTaskPart.Create(rtId5, p7, 4).Value]).Value,
+                RepairTask.Create(id: rtId6, name: "Air Conditioning Recharge", laborCost: 100.00m, estimatedDurationInMins: RepairDurationInMinutes.Min30, repairTaskParts: [RepairTaskPart.Create(rtId6, p8, 1).Value]).Value,
+                RepairTask.Create(id: rtId7, name: "Spark Plug Replacement", laborCost: 90.00m, estimatedDurationInMins: RepairDurationInMinutes.Min60, repairTaskParts: [RepairTaskPart.Create(rtId7, p9, 4).Value]).Value,
+                RepairTask.Create(id: rtId8, name: "Engine Diagnostic", laborCost: 120.00m, estimatedDurationInMins: RepairDurationInMinutes.Min120, repairTaskParts: [RepairTaskPart.Create(rtId8, p10, 1).Value]).Value,
+                RepairTask.Create(id: rtId9, name: "Timing Belt Replacement", laborCost: 200.00m, estimatedDurationInMins: RepairDurationInMinutes.Min120, repairTaskParts: [RepairTaskPart.Create(rtId9, p11, 1).Value]).Value,
+                RepairTask.Create(id: rtId10, name: "Transmission Fluid Change", laborCost: 100.00m, estimatedDurationInMins: RepairDurationInMinutes.Min45, repairTaskParts: [RepairTaskPart.Create(rtId10, p12, 1).Value]).Value
             ]);
         }
 
@@ -373,3 +417,4 @@ public static class InitialiserExtensions
         await initialiser.SeedAsync();
     }
 }
+
