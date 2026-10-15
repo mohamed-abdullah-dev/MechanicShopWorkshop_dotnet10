@@ -14,4 +14,7 @@ public interface IIdentityService
     Task<Result<AppUserDto>> GetUserByIdAsync(string userId);
 
     Task<string?> GetUserNameAsync(string userId);
+
+    Task<List<string>> GetUsersEmailsInRoleAsync(string role);
+
 }

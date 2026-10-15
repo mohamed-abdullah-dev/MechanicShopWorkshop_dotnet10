@@ -9,5 +9,5 @@ public class RepairTaskDto
     public RepairDurationInMinutes EstimatedDurationInMins { get; set; }
     public decimal LaborCost { get; set; }
     public decimal TotalCost { get; set; }
-    public List<PartDto> Parts { get; set; } = [];
+    public List<RepairTaskPartDto> Parts { get; set; } = [];
 }
