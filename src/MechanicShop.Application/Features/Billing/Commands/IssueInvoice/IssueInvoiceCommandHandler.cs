@@ -34,7 +34,8 @@ public class IssueInvoiceCommandHandler(
                 .Include(w => w.Vehicle!)
                     .ThenInclude(v => v.Customer)
               .Include(w => w.RepairTasks)
-                .ThenInclude(rt => rt.Parts)
+                .ThenInclude(rt => rt.RepairTaskParts)
+                    .ThenInclude(rtp => rtp.Part)
               .FirstOrDefaultAsync(w => w.Id == command.WorkOrderId, ct);
 
         if (workOrder is null)
@@ -59,8 +60,8 @@ public class IssueInvoiceCommandHandler(
 
         foreach (var (task, taskIndex) in workOrder.RepairTasks.Select((t, i) => (t, i + 1)))
         {
-            var partsSummary = task.Parts.Any()
-               ? string.Join(Environment.NewLine, task.Parts.Select(p => $"    • {p.Name} x{p.Quantity} @ {p.Cost:C}"))
+            var partsSummary = task.RepairTaskParts.Any()
+               ? string.Join(Environment.NewLine, task.RepairTaskParts.Select(p => $"    • {p.Part.Name} x{p.QuantityRequired} @ {p.UnitCostSnapshot:C}"))
                : "    • No parts";
 
             var lineDescription =
@@ -68,7 +69,7 @@ public class IssueInvoiceCommandHandler(
                 $"  Labor = {task.LaborCost:C}{Environment.NewLine}" +
                 $"  Parts:{Environment.NewLine}{partsSummary}";
 
-            var totalPartsCost = task.Parts.Sum(p => p.Cost * p.Quantity);
+            var totalPartsCost = task.RepairTaskParts.Sum(p => p.UnitCostSnapshot * p.QuantityRequired);
             var totalTaskCost = task.LaborCost + totalPartsCost;
 
             var lineItemResult = InvoiceLineItem.Create(

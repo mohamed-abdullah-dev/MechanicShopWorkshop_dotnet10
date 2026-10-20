@@ -16,7 +16,9 @@ public class GetRepairTasksQueryHandler(IAppDbContext context)
 
     public async Task<Result<List<RepairTaskDto>>> Handle(GetRepairTasksQuery query, CancellationToken ct)
     {
-        var repairTasks = await _context.RepairTasks.Include(rt => rt.Parts).AsNoTracking().ToListAsync(ct);
+        var repairTasks = await _context.RepairTasks
+                    .Include(c => c.RepairTaskParts).ThenInclude(rtp => rtp.Part)
+                    .ToListAsync(ct);
 
         return repairTasks.ToDtos();
     }

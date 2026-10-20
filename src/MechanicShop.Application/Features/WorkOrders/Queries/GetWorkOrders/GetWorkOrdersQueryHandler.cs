@@ -25,7 +25,8 @@ public class GetWorkOrdersQueryHandler(IAppDbContext context)
                 .ThenInclude(v => v.Customer)
             .Include(wo => wo.Labor)
             .Include(wo => wo.RepairTasks)
-                .ThenInclude(rt => rt.Parts)
+                .ThenInclude(rt => rt.RepairTaskParts)
+                    .ThenInclude(rtp => rtp.Part)
             .Include(a => a.Invoice)
             .AsQueryable();
 

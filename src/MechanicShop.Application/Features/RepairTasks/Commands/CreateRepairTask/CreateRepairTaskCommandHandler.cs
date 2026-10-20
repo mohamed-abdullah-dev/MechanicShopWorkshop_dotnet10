@@ -38,10 +38,9 @@ public class CreateRepairTaskCommandHandler(
             return RepairTaskErrors.DuplicateName;
         }
 
-        // collect all part ids that user sent // example: Parts = [ { PartId: 1, QuantityRequired: 2 }, { PartId: 2, QuantityRequired: 3 } ]
         var partIds = command.Parts.Select(p => p.PartId).Distinct().ToList();
 
-        var parts = await _context.Parts // get all parts from database that match the part ids sent by user
+        var parts = await _context.Parts
             .Where(p => partIds.Contains(p.Id))
             .ToListAsync(ct);
 
@@ -52,10 +51,6 @@ public class CreateRepairTaskCommandHandler(
             return ApplicationErrors.PartNotFound;
         }
 
-        // from this line to line 82 is for creating the RepairTaskParts
-
-        // بتحول اللستة اللي رجعت من الداتابيز لـ "قاموس" (Key-Value) بحيث الـ Key يكون الـ PartId والـ Value تكون القطعة نفسها Part
-        // ليه؟ عشان في الخطوة الجاية (الـ foreach) لما نعوز نجيب بيانات القطعة، هنجيبها بـ partsById[id] في وقت O(1) (لحظياً)، بدل ما نستخدم .FirstOrDefault() اللي هيفضل يلف على اللستة كلها ويكون أبطأ في الأداء O(N).
         var partsById = parts.ToDictionary(p => p.Id);
 
         var repairTaskId = Guid.NewGuid();
@@ -73,7 +68,7 @@ public class CreateRepairTaskCommandHandler(
 
             if (createRepairTaskPartResult.IsError)
             {
-                _logger.LogWarning("Failed to create repair task part for PartId: {PartId}. Error: {Error}.", requestPart.PartId, createRepairTaskPartResult.Errors.First().Message);
+                _logger.LogWarning("Failed to create repair task part for PartId: {PartId}. Error: {Error}.", requestPart.PartId, createRepairTaskPartResult.Errors.First().Description);
 
                 return createRepairTaskPartResult.Errors;
             }

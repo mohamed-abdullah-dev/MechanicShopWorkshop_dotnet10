@@ -1,4 +1,4 @@
-﻿using MechanicShop.Application.Features.Customers.Mappers;
+using MechanicShop.Application.Features.Customers.Mappers;
 using MechanicShop.Application.Features.Labors.Dtos;
 using MechanicShop.Application.Features.RepairTasks.Mappers;
 using MechanicShop.Application.Features.WorkOrders.Dtos;
@@ -26,7 +26,7 @@ public static class WorkOrderMapper
             RepairTasks = entity.RepairTasks.ToDtos(),
             Vehicle = entity.Vehicle is null ? null : entity.Vehicle.ToDto(),
             State = entity.State,
-            TotalPartCost = entity.RepairTasks.SelectMany(t => t.Parts).Sum(p => p.Cost * p.Quantity),
+            TotalPartCost = entity.RepairTasks.SelectMany(t => t.RepairTaskParts).Sum(p => p.UnitCostSnapshot * p.QuantityRequired),
             TotalLaborCost = entity.RepairTasks.Sum(p => p.LaborCost),
             TotalCost = entity.RepairTasks.Sum(rt => rt.TotalCost),
             TotalDurationInMins = entity.RepairTasks.Sum(rt => (int)rt.EstimatedDurationInMins),

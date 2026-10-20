@@ -22,8 +22,9 @@ public class GetRepairTaskByIdQueryHandler(
 
     public async Task<Result<RepairTaskDto>> Handle(GetRepairTaskByIdQuery query, CancellationToken ct)
     {
-        var repairTask = await _context.RepairTasks.AsNoTracking().Include(c => c.Parts)
-                                     .FirstOrDefaultAsync(c => c.Id == query.RepairTaskId, ct);
+        var repairTask = await _context.RepairTasks.AsNoTracking()
+                                    .Include(c => c.RepairTaskParts).ThenInclude(rtp => rtp.Part) // // we need RepairTaskParts for RepairTaskPartDto.UnitCostSnapshot and we need Part for Part.Name (will used in the mapper)
+                                    .FirstOrDefaultAsync(c => c.Id == query.RepairTaskId, ct);
 
         if (repairTask is null)
         {

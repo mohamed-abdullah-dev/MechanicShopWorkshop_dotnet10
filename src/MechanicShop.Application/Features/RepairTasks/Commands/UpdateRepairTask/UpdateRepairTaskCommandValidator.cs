@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 
 namespace MechanicShop.Application.Features.RepairTasks.Commands.UpdateRepairTask;
 
@@ -22,8 +22,7 @@ public class UpdateRepairTaskCommandValidator : AbstractValidator<UpdateRepairTa
             .WithMessage("Invalid duration selected.");
 
         RuleFor(x => x.Parts)
-            .NotNull()
-            .Must(p => p.Count > 0)
+            .NotEmpty()
             .WithMessage("At least one part is required.");
 
         RuleForEach(x => x.Parts)

@@ -19,7 +19,7 @@ public class GetWorkOrderStatsQueryHandler(IAppDbContext context) :
 
         var query = context.WorkOrders
             .Include(w => w.Vehicle)
-            .Include(w => w.RepairTasks).ThenInclude(rt => rt.Parts)
+            .Include(w => w.RepairTasks).ThenInclude(rt => rt.RepairTaskParts).ThenInclude(rtp => rtp.Part)
             .Include(w => w.Invoice)
             .Where(w => w.StartAtUtc >= start && w.StartAtUtc < end);
 

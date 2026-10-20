@@ -24,7 +24,8 @@ public class GetWorkOrderByIdQueryHandler(
     {
         var workOrder = await _context.WorkOrders.AsNoTracking()
                                             .Include(a => a.RepairTasks)
-                                               .ThenInclude(a => a.Parts)
+                                               .ThenInclude(a => a.RepairTaskParts)
+                                                   .ThenInclude(a => a.Part)
                                             .Include(a => a.Labor)
                                             .Include(a => a.Vehicle!)
                                                 .ThenInclude(v => v.Customer)

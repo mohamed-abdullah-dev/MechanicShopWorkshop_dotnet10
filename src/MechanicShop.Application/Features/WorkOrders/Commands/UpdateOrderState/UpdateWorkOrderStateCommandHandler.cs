@@ -45,6 +45,7 @@ public class UpdateWorkOrderStateCommandHandler(
             return WorkOrderErrors.StateTransitionNotAllowed(workOrder.StartAtUtc);
         }
 
+        var oldState = workOrder.State;
         var updateStatusResult = workOrder.UpdateState(command.State);
 
         if (updateStatusResult.IsError)
@@ -56,7 +57,15 @@ public class UpdateWorkOrderStateCommandHandler(
 
         if (command.State == WorkOrderState.Completed)
         {
-            workOrder.AddDomainEvent(new WorkOrderCompleted { WorkOrderId = command.WorkOrderId });
+            workOrder.AddDomainEvent(new WorkOrderCompleted(command.WorkOrderId ));
+        }
+        else if (command.State == WorkOrderState.InProgress)
+        {
+            workOrder.AddDomainEvent(new WorkOrderStartedDomainEvent(command.WorkOrderId, _dateTime.GetUtcNow()));
+        }
+        else if (oldState == WorkOrderState.InProgress && command.State == WorkOrderState.Cancelled)
+        {
+            workOrder.AddDomainEvent(new WorkOrderCancelledDomainEvent(command.WorkOrderId, _dateTime.GetUtcNow()));
         }
 
         await _context.SaveChangesAsync(ct);

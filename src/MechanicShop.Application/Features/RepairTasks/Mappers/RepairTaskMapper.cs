@@ -1,4 +1,4 @@
-﻿using MechanicShop.Application.Features.RepairTasks.Dtos;
+using MechanicShop.Application.Features.RepairTasks.Dtos;
 using MechanicShop.Domain.RepairTasks;
 using MechanicShop.Domain.RepairTasks.Parts;
 
@@ -17,7 +17,7 @@ public static class RepairTaskMapper
             LaborCost = entity.LaborCost,
             TotalCost = entity.TotalCost,
             EstimatedDurationInMins = entity.EstimatedDurationInMins,
-            Parts = entity.Parts.ToList().ConvertAll(ToDto)
+            Parts = entity.RepairTaskParts.ToList().ConvertAll(ToDto)
         };
     }
 
@@ -26,20 +26,20 @@ public static class RepairTaskMapper
         return [.. entities.Select(e => e.ToDto())];
     }
 
-    public static PartDto ToDto(this Part entity)
+    public static RepairTaskPartDto ToDto(this RepairTaskPart entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
 
-        return new PartDto
+        return new RepairTaskPartDto
         {
-            PartId = entity.Id,
-            Name = entity.Name!,
-            Cost = entity.Cost,
-            Quantity = entity.Quantity
+            PartId = entity.PartId,
+            Name = entity.Part.Name,
+            UnitCostSnapshot = entity.UnitCostSnapshot,
+            QuantityRequired = entity.QuantityRequired
         };
     }
 
-    public static List<PartDto> ToDtos(this IEnumerable<Part> entities)
+    public static List<RepairTaskPartDto> ToDtos(this IEnumerable<RepairTaskPart> entities)
     {
         return [.. entities.Select(e => e.ToDto())];
     }

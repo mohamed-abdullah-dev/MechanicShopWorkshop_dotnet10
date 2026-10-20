@@ -25,7 +25,7 @@ public class UpdateRepairTaskCommandHandler(
     public async Task<Result<Updated>> Handle(UpdateRepairTaskCommand command, CancellationToken ct)
     {
         var repairTask = await _context.RepairTasks
-            .Include(rt => rt.Parts)
+            .Include(rt => rt.RepairTaskParts)
             .FirstOrDefaultAsync(rt => rt.Id == command.RepairTaskId, ct);
 
         if (repairTask is null)
@@ -35,20 +35,37 @@ public class UpdateRepairTaskCommandHandler(
             return ApplicationErrors.RepairTaskNotFound;
         }
 
-        var validatedParts = new List<Part>();
+        var partIds = command.Parts
+            .Select(p => p.PartId)
+            .Distinct()
+            .ToList();
+
+        var parts = await _context.Parts
+            .Where(p => partIds.Contains(p.Id))
+            .ToListAsync(ct);
+
+        if ( parts.Count != partIds.Count)
+        {
+            _logger.LogWarning("One or more parts not found while updating RepairTask {RepairTaskId}.", command.RepairTaskId);
+
+            return ApplicationErrors.PartNotFound;
+        }
+
+        var partsDictionary = parts.ToDictionary(p => p.Id, p => p);
+
+        var incomingParts = new List<RepairTaskPart>();
 
         foreach (var p in command.Parts)
         {
-            var partId = p.PartId ?? Guid.NewGuid();
+            var part = partsDictionary[p.PartId];
 
-            var partResult = Part.Create(partId, p.Name, p.Cost, p.Quantity);
-
-            if (partResult.IsError)
+            var createPartResult = RepairTaskPart.Create(repairTask.Id, part, p.QuantityRequired);
+            if (createPartResult.IsError)
             {
-                return partResult.Errors;
+                return createPartResult.Errors;
             }
 
-            validatedParts.Add(partResult.Value);
+            incomingParts.Add(createPartResult.Value);
         }
 
         var updateRepairTaskResult = repairTask.Update(command.Name, command.LaborCost, command.EstimatedDurationInMins);
@@ -58,7 +75,7 @@ public class UpdateRepairTaskCommandHandler(
             return updateRepairTaskResult.Errors;
         }
 
-        var upsertPartsResult = repairTask.UpsertParts(validatedParts);
+        var upsertPartsResult = repairTask.UpsertParts(incomingParts);
 
         if (upsertPartsResult.IsError)
         {
