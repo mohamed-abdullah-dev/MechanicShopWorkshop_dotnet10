@@ -6,6 +6,7 @@ using MechanicShop.Client.Extensions;
 using MechanicShop.Client.Models;
 using MechanicShop.Contracts.Requests.Customers;
 using MechanicShop.Contracts.Requests.RepairTasks;
+using MechanicShop.Contracts.Requests.Parts;
 using MechanicShop.Contracts.Requests.WorkOrders;
 using MechanicShop.Contracts.Responses;
 
@@ -607,6 +608,112 @@ public class ServiceApi(IHttpClientFactory httpClientFactory, TimeZoneService ti
         catch (Exception ex)
         {
             return await HandleExceptionAsync(ex, $"Failed to delete repair task {repairTaskId}");
+        }
+    }
+
+    // Parts Methods
+    public async Task<ApiResult<List<CatalogPartModel>>> GetPartsAsync()
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync("api/v1/parts");
+            if (response.IsSuccessStatusCode)
+            {
+                var parts = await response.Content.ReadFromJsonAsync<List<CatalogPartModel>>();
+                return ApiResult<List<CatalogPartModel>>.Success(parts ?? new());
+            }
+            return await HandleErrorResponseAsync<List<CatalogPartModel>>(response);
+        }
+        catch (Exception ex)
+        {
+            return await HandleExceptionAsync<List<CatalogPartModel>>(ex, "Failed to load parts");
+        }
+    }
+
+    public async Task<ApiResult<CatalogPartModel>> GetPartByIdAsync(Guid partId)
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync($"api/v1/parts/{partId}");
+            if (response.IsSuccessStatusCode)
+            {
+                var part = await response.Content.ReadFromJsonAsync<CatalogPartModel>();
+                return ApiResult<CatalogPartModel>.Success(part!);
+            }
+            return await HandleErrorResponseAsync<CatalogPartModel>(response);
+        }
+        catch (Exception ex)
+        {
+            return await HandleExceptionAsync<CatalogPartModel>(ex, $"Failed to load part {partId}");
+        }
+    }
+
+    public async Task<ApiResult<CatalogPartModel>> CreatePartAsync(CreatePartRequest request)
+    {
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync("api/v1/parts", request);
+            if (response.IsSuccessStatusCode)
+            {
+                var part = await response.Content.ReadFromJsonAsync<CatalogPartModel>();
+                return ApiResult<CatalogPartModel>.Success(part!);
+            }
+            return await HandleErrorResponseAsync<CatalogPartModel>(response);
+        }
+        catch (Exception ex)
+        {
+            return await HandleExceptionAsync<CatalogPartModel>(ex, "Failed to create part");
+        }
+    }
+
+    public async Task<ApiResult> UpdatePartAsync(Guid partId, UpdatePartRequest request)
+    {
+        try
+        {
+            var response = await _httpClient.PutAsJsonAsync($"api/v1/parts/{partId}", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return ApiResult.Success();
+            }
+            return await HandleErrorResponseAsync(response);
+        }
+        catch (Exception ex)
+        {
+            return await HandleExceptionAsync(ex, $"Failed to update part {partId}");
+        }
+    }
+
+    public async Task<ApiResult> RestockPartAsync(Guid partId, RestockPartRequest request)
+    {
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync($"api/v1/parts/{partId}/restock", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return ApiResult.Success();
+            }
+            return await HandleErrorResponseAsync(response);
+        }
+        catch (Exception ex)
+        {
+            return await HandleExceptionAsync(ex, $"Failed to restock part {partId}");
+        }
+    }
+
+    public async Task<ApiResult> DeletePartAsync(Guid partId)
+    {
+        try
+        {
+            var response = await _httpClient.DeleteAsync($"api/v1/parts/{partId}");
+            if (response.IsSuccessStatusCode)
+            {
+                return ApiResult.Success();
+            }
+            return await HandleErrorResponseAsync(response);
+        }
+        catch (Exception ex)
+        {
+            return await HandleExceptionAsync(ex, $"Failed to delete part {partId}");
         }
     }
 
