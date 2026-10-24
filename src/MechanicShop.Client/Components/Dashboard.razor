@@ -1,11 +1,23 @@
 ﻿@implements IAsyncDisposable
 
-<header class="dashboard-header">
-    <p class="lead text-muted">
-        Statistics for
-        <span id="dashboardDate">@data?.Date.ToString("MMMM dd, yyyy")</span>
-    </p>
-</header>
+@if (data is null)
+{
+    <div class="d-flex flex-column justify-content-center align-items-center py-5" style="min-height: 400px;">
+        <div class="spinner-border text-primary mb-3" style="width: 3.5rem; height: 3.5rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h5 class="text-light fw-bold mb-1">Loading Dashboard Metrics...</h5>
+        <p class="text-muted small">Initializing real-time data &amp; calculating statistics</p>
+    </div>
+}
+else
+{
+    <header class="dashboard-header">
+        <p class="lead text-muted">
+            Statistics for
+            <span id="dashboardDate" class="text-light fw-semibold">@data.Date.ToString("MMMM dd, yyyy")</span>
+        </p>
+    </header>
 
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-5 g-4 mb-4">
     <div class="col">
@@ -160,6 +172,8 @@
     </div>
 </div>
 
+}
+
 @code {
     [Inject]
     private ServiceApi _serviceApi { get; set; } = default!;
@@ -171,9 +185,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await _hubClient.StartAsync(RefreshDashboard);
-
-        await RefreshDashboard();
+        var fetchTask = RefreshDashboard();
+        _ = _hubClient.StartAsync(RefreshDashboard);
+        await fetchTask;
     }
 
     private string FormatCurrency(decimal amount)

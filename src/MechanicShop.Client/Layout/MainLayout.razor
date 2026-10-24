@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @inherits LayoutComponentBase
 
 <div>
@@ -46,6 +46,11 @@
                                 class="main-menu-item nav-link text-white d-flex flex-column justify-content-center align-items-center text-center"
                                 style="width: 120px;" Match="NavLinkMatch.All">
                                 <span class="bi bi-clock nav-menu" aria-hidden="true"></span> WorkOrder
+                            </NavLink>
+                            <NavLink href="inventory"
+                                class="main-menu-item nav-link text-white d-flex flex-column justify-content-center align-items-center text-center"
+                                style="width: 120px;" Match="NavLinkMatch.All">
+                                <span class="bi bi-box nav-menu" aria-hidden="true"></span> Inventory
                             </NavLink>
                             <NavLink href="schedules"
                                 class="main-menu-item nav-link text-white d-flex flex-column justify-content-center align-items-center text-center"
