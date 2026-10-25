@@ -2,6 +2,7 @@
 using MechanicShop.Domain.RepairTasks;
 using MechanicShop.Domain.RepairTasks.Enums;
 using MechanicShop.Domain.RepairTasks.Parts;
+using MechanicShop.Domain.Parts;
 
 namespace MechanicShop.Tests.Common.RepaireTasks;
 
@@ -12,13 +13,14 @@ public static class RepairTaskFactory
         string? name = null,
         decimal? laborCost = null,
         RepairDurationInMinutes? repairDurationInMinutes = null,
-        List<Part>? parts = null)
+        List<RepairTaskPart>? parts = null)
     {
+        var repairTaskId = id ?? Guid.NewGuid();
         return RepairTask.Create(
-            id ?? Guid.NewGuid(),
+            repairTaskId,
             name ?? "Brake Inspection",
             laborCost ?? 100,
             repairDurationInMinutes ?? RepairDurationInMinutes.Min30,
-            parts ?? [Part.Create(Guid.NewGuid(), "Brake Pads", 50, 1).Value]);
+            parts ?? [RepairTaskPart.Create(repairTaskId, Part.Create(Guid.NewGuid(), "Brake Pads", 50, 1, 10).Value, 1).Value]);
     }
 }

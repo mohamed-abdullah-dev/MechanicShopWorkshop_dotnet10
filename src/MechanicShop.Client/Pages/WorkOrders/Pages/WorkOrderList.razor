@@ -1,4 +1,4 @@
-﻿@page "/workorders"
+@page "/workorders"
 @page "/workorders/Page/{Page:int}"
 
 @attribute [Authorize]
@@ -177,6 +177,7 @@ else
     private WorkOrderFilterRequest filterRequest = new WorkOrderFilterRequest();
     private PageRequest pageRequest = new PageRequest { Page = 1, PageSize = 10 };
     private PaginatedList<WorkOrderListItemModel>? pagedResult;
+    private string? errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -244,7 +245,7 @@ else
         }
         else
         {
-
+            errorMessage = createInvoiceResult.FirstErrorMessage;
         }
     }
 
@@ -271,3 +272,4 @@ else
         _ => new("")
     };
 }
+

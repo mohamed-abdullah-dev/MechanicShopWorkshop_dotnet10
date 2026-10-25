@@ -1,11 +1,11 @@
-﻿using MechanicShop.Application.Features.WorkOrders.Mappers;
+using MechanicShop.Application.Features.WorkOrders.Mappers;
+using MechanicShop.Domain.RepairTasks.Parts;
 using MechanicShop.Domain.Workorders;
 using MechanicShop.Tests.Common.Billing;
 using MechanicShop.Tests.Common.Customers;
 using MechanicShop.Tests.Common.Employees;
 using MechanicShop.Tests.Common.RepaireTasks;
 using MechanicShop.Tests.Common.WorkOrders;
-
 using Xunit;
 
 namespace MechanicShop.Application.UnitTests.Mappers;
@@ -18,13 +18,16 @@ public class WorkOrderMapperTests
         var customer = CustomerFactory.CreateCustomer().Value;
         var labor = EmployeeFactory.CreateLabor().Value;
         var vehicle = customer.Vehicles.First();
-        var part = PartFactory.CreatePart(cost: 100, quantity: 2).Value;
+        var part = PartFactory.CreatePart(cost: 100).Value;
+        var repairTaskId = Guid.NewGuid();
+        var repairTaskPart = RepairTaskPart.Create(repairTaskId, part, 2).Value;
 
         var repairTask = RepairTaskFactory.CreateRepairTask(
+            id: repairTaskId,
             laborCost: 150m,
-            parts: [part]).Value;
+            parts: [repairTaskPart]).Value;
 
-        var totalPartsCost = part.Cost * part.Quantity;
+        var totalPartsCost = repairTaskPart.UnitCostSnapshot * repairTaskPart.QuantityRequired;
         var totalLaborCost = repairTask.LaborCost;
         var totalCost = totalPartsCost + totalLaborCost;
         var duration = (int)repairTask.EstimatedDurationInMins;
@@ -83,10 +86,14 @@ public class WorkOrderMapperTests
         var customer = CustomerFactory.CreateCustomer().Value;
         var labor = EmployeeFactory.CreateLabor().Value;
         var vehicle = customer.Vehicles.First();
+        var part = PartFactory.CreatePart(cost: 50).Value;
+        var repairTaskId = Guid.NewGuid();
+        var repairTaskPart = RepairTaskPart.Create(repairTaskId, part, 1).Value;
 
         var repairTask = RepairTaskFactory.CreateRepairTask(
+            id: repairTaskId,
             laborCost: 100m,
-            parts: [PartFactory.CreatePart(cost: 50, quantity: 1).Value]).Value;
+            parts: [repairTaskPart]).Value;
 
         var workOrder = WorkOrderFactory.CreateWorkOrder(vehicleId: vehicle.Id, laborId: labor.Id, repairTasks: [repairTask]).Value;
 

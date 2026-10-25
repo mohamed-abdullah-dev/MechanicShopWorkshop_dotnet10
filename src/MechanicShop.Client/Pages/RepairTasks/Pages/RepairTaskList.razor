@@ -1,4 +1,4 @@
-﻿@page "/repair-tasks"
+@page "/repair-tasks"
 @attribute [Authorize]
 <div class="container-fluid py-4">
     <!-- Header Section -->
@@ -117,7 +117,7 @@
                             <div class="border-top pt-3">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="text-muted small">Parts (@task.Parts.Count)</span>
-                                    <span class="badge bg-secondary">@task.Parts.Sum(p => p.Cost * p.Quantity).ToString("C2",
+                                    <span class="badge bg-secondary">@task.Parts.Sum(p => p.UnitCostSnapshot * p.QuantityRequired).ToString("C2",
                                                                 System.Globalization.CultureInfo.GetCultureInfo("en-US"))</span>
                         </div>
 
@@ -128,7 +128,7 @@
                                         {
                                             <div class="d-flex justify-content-between align-items-center py-1">
                                                 <span class="text-truncate small">@part.Name</span>
-                                                <span class="text-muted small">@part.Quantity × $@part.Cost</span>
+                                                <span class="text-muted small">@part.QuantityRequired &times; $@part.UnitCostSnapshot</span>
                                             </div>
                                         }
                                         @if (task.Parts.Count > 3)
@@ -231,20 +231,31 @@
                         var index = i;
                         <div class="row g-3 mb-2">
                             <div class="col-md-6">
-                                <InputText class="form-control" @bind-Value="newTaskRequest.Parts[index].Name"
-                                    placeholder="Enter part name" />
-                                <ValidationMessage For="@(() => newTaskRequest.Parts[index].Name)" class="text-danger small" />
+                                <select class="form-select" @bind="newTaskRequest.Parts[index].PartId">
+                                    <option value="@Guid.Empty">-- Select Part --</option>
+                                    @foreach (var p in availableParts)
+                                    {
+                                        <option value="@p.PartId">@p.Name</option>
+                                    }
+                                </select>
+                                <ValidationMessage For="@(() => newTaskRequest.Parts[index].PartId)" class="text-danger small" />
                             </div>
-                            <div class="col-md-3">
-                                <div class="input-group">
-                                    <span class="input-group-text">$</span>
-                                    <InputNumber class="form-control" @bind-Value="newTaskRequest.Parts[index].Cost" />
-                                </div>
-                                <ValidationMessage For="@(() => newTaskRequest.Parts[index].Cost)" class="text-danger small" />
+                            <div class="col-md-3 d-flex align-items-center text-muted">
+                                @{
+                                    var selPart = availableParts.FirstOrDefault(p => p.PartId == newTaskRequest.Parts[index].PartId);
+                                }
+                                @if (selPart != null)
+                                {
+                                    <span>@selPart.Cost.ToString("C", CultureInfo.GetCultureInfo("en-US"))</span>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
                             </div>
                             <div class="col-md-2">
-                                <InputNumber class="form-control" @bind-Value="newTaskRequest.Parts[index].Quantity" />
-                                <ValidationMessage For="@(() => newTaskRequest.Parts[index].Quantity)" class="text-danger small" />
+                                <InputNumber class="form-control" @bind-Value="newTaskRequest.Parts[index].QuantityRequired" />
+                                <ValidationMessage For="@(() => newTaskRequest.Parts[index].QuantityRequired)" class="text-danger small" />
                             </div>
                             <div class="col-md-1">
                                 <button type="button" class="btn btn-link link-danger btn-sm p-1" @onclick="() => RemovePart(index)"
@@ -327,20 +338,31 @@
                         var index = i;
                         <div class="row g-3 mb-2">
                             <div class="col-md-6">
-                                <InputText class="form-control" @bind-Value="updateTaskRequest.Parts[index].Name"
-                                    placeholder="Enter part name" />
-                                <ValidationMessage For="@(() => updateTaskRequest.Parts[index].Name)" class="text-danger small" />
+                                <select class="form-select" @bind="updateTaskRequest.Parts[index].PartId">
+                                    <option value="@Guid.Empty">-- Select Part --</option>
+                                    @foreach (var p in availableParts)
+                                    {
+                                        <option value="@p.PartId">@p.Name</option>
+                                    }
+                                </select>
+                                <ValidationMessage For="@(() => updateTaskRequest.Parts[index].PartId)" class="text-danger small" />
                             </div>
-                            <div class="col-md-3">
-                                <div class="input-group">
-                                    <span class="input-group-text">$</span>
-                                    <InputNumber class="form-control" @bind-Value="updateTaskRequest.Parts[index].Cost" />
-                                </div>
-                                <ValidationMessage For="@(() => updateTaskRequest.Parts[index].Cost)" class="text-danger small" />
+                            <div class="col-md-3 d-flex align-items-center text-muted">
+                                @{
+                                    var selPartEdit = availableParts.FirstOrDefault(p => p.PartId == updateTaskRequest.Parts[index].PartId);
+                                }
+                                @if (selPartEdit != null)
+                                {
+                                    <span>@selPartEdit.Cost.ToString("C", CultureInfo.GetCultureInfo("en-US"))</span>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
                             </div>
                             <div class="col-md-2">
-                                <InputNumber class="form-control" @bind-Value="updateTaskRequest.Parts[index].Quantity" />
-                                <ValidationMessage For="@(() => updateTaskRequest.Parts[index].Quantity)"
+                                <InputNumber class="form-control" @bind-Value="updateTaskRequest.Parts[index].QuantityRequired" />
+                                <ValidationMessage For="@(() => updateTaskRequest.Parts[index].QuantityRequired)"
                                     class="text-danger small" />
                             </div>
                             <div class="col-md-1">
@@ -381,6 +403,7 @@
 
     private List<RepairTaskModel> repairTasks = new();
     private List<RepairTaskModel> filteredTasks = new();
+    private List<CatalogPartModel> availableParts = new();
     private CreateRepairTaskRequest newTaskRequest = new();
     private UpdateRepairTaskRequest updateTaskRequest = new();
     private bool isEditMode = false;
@@ -397,7 +420,17 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadRepairTasks();
+        await LoadAvailableParts();
         ApplyFilters();
+    }
+
+    private async Task LoadAvailableParts()
+    {
+        var partsResult = await serviceApi.GetPartsAsync();
+        if (partsResult.IsSuccess && partsResult.Data != null)
+        {
+            availableParts = partsResult.Data;
+        }
     }
 
     private async Task LoadRepairTasks()
@@ -444,32 +477,34 @@
         filteredTasks = filtered.ToList();
     }
 
-    private void ShowCreateModal()
+    private async Task ShowCreateModal()
     {
         isEditMode = false;
         newTaskRequest = new CreateRepairTaskRequest();
+        if (!availableParts.Any())
+        {
+            await LoadAvailableParts();
+        }
         AddPart();
         _dialogTitle = builder => builder.AddContent(0, "Create New Repair Task");
         _showDialog = true;
         errorMessage = null;
     }
 
-    private void ShowEditModal(RepairTaskModel task)
+    private async Task ShowEditModal(RepairTaskModel task)
     {
         isEditMode = true;
+        if (!availableParts.Any())
+        {
+            await LoadAvailableParts();
+        }
         editingTaskId = task.RepairTaskId;
         updateTaskRequest = new UpdateRepairTaskRequest
         {
             Name = task.Name,
             LaborCost = task.LaborCost,
             EstimatedDurationInMins = task.EstimatedDurationInMins,
-            Parts = task.Parts.Select(p => new UpdateRepairTaskPartRequest
-            {
-                PartId = p.PartId,
-                Name = p.Name,
-                Cost = p.Cost,
-                Quantity = p.Quantity
-            }).ToList()
+            Parts = task.Parts.Select(p => new UpdateRepairTaskPartRequest { PartId = p.PartId, QuantityRequired = p.QuantityRequired }).ToList()
         };
         _dialogTitle = builder => builder.AddContent(0, "Edit Repair Task");
         _showDialog = true;
@@ -486,11 +521,11 @@
     {
         if (!isEditMode)
         {
-            newTaskRequest.Parts.Add(new CreateRepairTaskPartRequest { Name = "", Cost = 0, Quantity = 1 });
+            newTaskRequest.Parts.Add(new CreateRepairTaskPartRequest { PartId = Guid.Empty, QuantityRequired = 1 });
         }
         else
         {
-            updateTaskRequest.Parts.Add(new UpdateRepairTaskPartRequest { Name = "", Cost = 0, Quantity = 1 });
+            updateTaskRequest.Parts.Add(new UpdateRepairTaskPartRequest { PartId = Guid.Empty, QuantityRequired = 1 });
         }
     }
 
@@ -553,8 +588,8 @@
     private async Task ShowDeleteModal(RepairTaskModel task)
     {
         var message = $"Delete RepairTask?\n\n" +
-        $"⏰ Name: {task.Name} ➔ {task.TotalCost.ToString("C", CultureInfo.GetCultureInfo("en-US"))}\n" +
-        $"🛠️ Parts: {string.Join(", ", task.Parts.Select(p => $"{p.Name} (${p.Cost:F2})"))}\n";
+        $"? Name: {task.Name} ? {task.TotalCost.ToString("C", CultureInfo.GetCultureInfo("en-US"))}\n" +
+        $"??? Parts: {string.Join(", ", task.Parts.Select(p => $"{p.Name} (${p.UnitCostSnapshot:F2})"))}\n";
 
         var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", message);
 
@@ -566,3 +601,5 @@
         }
     }
 }
+
+

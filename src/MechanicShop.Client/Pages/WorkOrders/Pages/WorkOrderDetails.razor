@@ -1,7 +1,11 @@
 ﻿@page "/workorder-details/{WorkOrderId:guid}"
 @attribute [Authorize]
 
-@if (WorkOrder is null)
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger mt-5"><strong>Error:</strong> @errorMessage</div>
+}
+else if (WorkOrder is null)
 {
     <em>loading</em>
 }
@@ -129,9 +133,9 @@ else
                                                                             {
                                                                                 <tr>
                                                                                     <td>@part.Name</td>
-                                                                                    <td>@part.Cost.ToString("C", CultureInfo.GetCultureInfo("en-US"))</td>
-                                                                                    <td>@part.Quantity</td>
-                                                                                    <td>@((part.Cost * part.Quantity).ToString("C", CultureInfo.GetCultureInfo("en-US")))</td>
+                                                                                    <td>@part.UnitCostSnapshot.ToString("C", CultureInfo.GetCultureInfo("en-US"))</td>
+                                                                                    <td>@part.QuantityRequired</td>
+                                                                                    <td>@((part.UnitCostSnapshot * part.QuantityRequired).ToString("C", CultureInfo.GetCultureInfo("en-US")))</td>
                                                                                 </tr>
                                                                             }
                                                                             @if (!task.Parts.Any())
@@ -207,6 +211,7 @@ else
     private bool IsScheduled => WorkOrder?.State == WorkOrderState.Scheduled;
 
     private bool IsCancelled => WorkOrder?.State == WorkOrderState.Cancelled;
+    private string? errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -219,3 +224,6 @@ else
         }
     }
 }
+
+
+
